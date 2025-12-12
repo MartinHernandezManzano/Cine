@@ -124,4 +124,67 @@ public class SalaCine {
         System.out.println("Precio: €" + String.format("%.2f", precio));
         System.out.println("=".repeat(50) + "\n");
     }
+
+    //FUNCIONALIDAD EXTRA: CANCELAR RESERVA
+    public boolean cancelarReserva(String horario, int asiento){
+        //1. Validar horario y asiento
+        int h = horarioAIndice(horario);
+        if (h == -1 || asiento < 1 || asiento > CAPACIDAD) {
+            System.out.println("✗ Horario o asiento inválido");
+            return false;
+        }
+
+        //2. Verificar que existe una reserva
+        if(asientos[h][asiento] == null) {
+            System.out.println("No hay reserva para cancelar el asiento " + asiento + " para el horario " + horario);
+            return false;
+        }
+
+        //3. Obtener info antes de cancelar
+        String pelicula = asientos[h][asiento].getNombre();
+
+        //4. Cancelar (liberar el asiento)
+        asientos[h][asiento] = null;
+
+        //5. Mensaje de confirmación
+        System.out.println("Reserva cancelada: " + pelicula +
+                            " - Asiento " + asiento + " (" + horario + ")");
+        return true;
+    }
+
+    //FUNCIONALIDAD EXTRA: VER MAPA
+    public void mostrarMapaSala(String horario) {
+        // 1. Validar horario
+        int h = horarioAIndice(horario);
+        if (h == -1) {
+            System.out.println("✗ Horario inválido");
+            return;
+        }
+
+        // 2. Título
+        System.out.println("\n--- MAPA DE SALA: " + horario.toUpperCase() + " ---");
+
+        // 3. Mostrar asientos en filas de 10
+        for (int fila = 0; fila < 5; fila++) {  // 5 filas (0-4)
+            int inicio = fila * 10 + 1;  // 1, 11, 21, 31, 41
+            int fin = inicio + 9;        // 10, 20, 30, 40, 50
+
+            System.out.print("Asientos " + inicio + "-" + fin + ": ");
+
+            // Mostrar cada asiento de la fila
+            for (int a = inicio; a <= fin; a++) {
+                if (asientos[h][a] == null) {
+                    System.out.print("[L] ");  // Libre
+                } else if (asientos[h][a] instanceof Proyeccion3D) {
+                    System.out.print("[3] ");  // 3D
+                } else {
+                    System.out.print("[C] ");  // Clásica
+                }
+            }
+            System.out.println();
+        }
+
+        // 4. Leyenda
+        System.out.println("\nLeyenda: [L] = Libre, [C] = Clásica, [3] = 3D\n");
+    }
 }
